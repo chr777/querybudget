@@ -1,0 +1,204 @@
+{
+  "$defs": {
+    "__schema0": {
+      "additionalProperties": false,
+      "properties": {
+        "actualRows": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "type": "array"
+        },
+        "estRows": {
+          "type": "number"
+        },
+        "hasFilter": {
+          "type": "boolean"
+        },
+        "index": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "joinType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loops": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "parallel": {
+          "type": "boolean"
+        },
+        "relation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startupCost": {
+          "type": "number"
+        },
+        "strategy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "totalCost": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "relation",
+        "index",
+        "joinType",
+        "strategy",
+        "parallel",
+        "hasFilter",
+        "estRows",
+        "startupCost",
+        "totalCost",
+        "actualRows",
+        "loops",
+        "children"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/chr777/querybudget/main/packages/core/schemas/baseline.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "findings": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "scope",
+          "title"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "fingerprintVersion": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+    },
+    "format": {
+      "const": "querybudget/baseline",
+      "type": "string"
+    },
+    "plans": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fingerprint",
+          "sql",
+          "signature",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "scopes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "fingerprints": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "key": {
+            "type": "string"
+          },
+          "queries": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "queries",
+          "fingerprints"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "fingerprintVersion",
+    "scopes",
+    "plans",
+    "findings"
+  ],
+  "title": "QueryBudget baseline",
+  "type": "object"
+}

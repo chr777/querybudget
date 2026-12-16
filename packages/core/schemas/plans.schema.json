@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "__schema0": {
+      "additionalProperties": false,
+      "properties": {
+        "actualRows": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "type": "array"
+        },
+        "estRows": {
+          "type": "number"
+        },
+        "hasFilter": {
+          "type": "boolean"
+        },
+        "index": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "joinType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loops": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "parallel": {
+          "type": "boolean"
+        },
+        "relation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startupCost": {
+          "type": "number"
+        },
+        "strategy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "totalCost": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "relation",
+        "index",
+        "joinType",
+        "strategy",
+        "parallel",
+        "hasFilter",
+        "estRows",
+        "startupCost",
+        "totalCost",
+        "actualRows",
+        "loops",
+        "children"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/chr777/querybudget/main/packages/core/schemas/plans.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "createdAt": {
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+      "type": "string"
+    },
+    "format": {
+      "const": "querybudget/plans",
+      "type": "string"
+    },
+    "method": {
+      "const": "generic-plan",
+      "type": "string"
+    },
+    "plans": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/__schema0"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raw": {},
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signature": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sql": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "error",
+              "skipped"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "fingerprint",
+          "sql",
+          "status",
+          "reason",
+          "plan",
+          "signature"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "server": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "versionNum": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "versionNum"
+      ],
+      "type": "object"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "createdAt",
+    "server",
+    "method",
+    "plans"
+  ],
+  "title": "QueryBudget plans file",
+  "type": "object"
+}

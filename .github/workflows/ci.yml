@@ -43,14 +43,14 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Lint and format
-        if: matrix.node == 24
-        run: pnpm lint && pnpm format:check
       - run: pnpm build
       - name: The committed GitHub Action bundle matches the source
         run: git diff --exit-code -- packages/github-action/dist
-      - name: Generate the Prisma client (gitignored; needed by typecheck and tests)
+      - name: Generate the Prisma client (gitignored; needed by type-aware lint, typecheck and tests)
         run: pnpm --filter @querybudget/integration-tests generate
+      - name: Lint and format
+        if: matrix.node == 24
+        run: pnpm lint && pnpm format:check
       - run: pnpm typecheck
       - name: Unit tests
         run: pnpm test

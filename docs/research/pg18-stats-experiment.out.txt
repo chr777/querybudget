@@ -1,0 +1,201 @@
+Pager usage is off.
+SELECT version();
+                                                         version                                                          
+--------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+DROP TABLE IF EXISTS orders;
+DROP TABLE
+CREATE TABLE orders (id bigint PRIMARY KEY, customer_id bigint NOT NULL, status text NOT NULL, created_at timestamptz NOT NULL);
+NOTICE:  table "orders" does not exist, skipping
+CREATE TABLE
+CREATE INDEX orders_customer_idx ON orders (customer_id);
+CREATE INDEX
+--- 1. empty table, never analyzed
+EXPLAIN SELECT * FROM orders WHERE customer_id = 42;
+                                    QUERY PLAN                                    
+----------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=4.19..12.66 rows=5 width=56)
+   Recheck Cond: (customer_id = 42)
+   ->  Bitmap Index Scan on orders_customer_idx  (cost=0.00..4.19 rows=5 width=0)
+         Index Cond: (customer_id = 42)
+(4 rows)
+
+SELECT pg_restore_relation_stats('schemaname','public','relname','orders','relpages',125000::integer,'reltuples',10000000::real,'relallvisible',120000::integer);
+ pg_restore_relation_stats 
+---------------------------
+ t
+(1 row)
+
+SELECT pg_restore_relation_stats('schemaname','public','relname','orders_customer_idx','relpages',27000::integer,'reltuples',10000000::real);
+ pg_restore_relation_stats 
+---------------------------
+ t
+(1 row)
+
+SELECT pg_restore_attribute_stats('schemaname','public','relname','orders','attname','customer_id','inherited',false,'null_frac',0::real,'avg_width',8,'n_distinct',-0.05::real);
+ pg_restore_attribute_stats 
+----------------------------
+ t
+(1 row)
+
+SELECT relpages, reltuples FROM pg_class WHERE relname = 'orders';
+ relpages | reltuples 
+----------+-----------
+   125000 |     1e+07
+(1 row)
+
+--- 2. empty table + injected stats (reltuples=10M, relpages=125k)
+EXPLAIN SELECT * FROM orders WHERE customer_id = 42;
+                      QUERY PLAN                       
+-------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..0.00 rows=1 width=56)
+   Filter: (customer_id = 42)
+(2 rows)
+
+EXPLAIN SELECT * FROM orders WHERE status = 'pending';
+                      QUERY PLAN                       
+-------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..0.00 rows=1 width=56)
+   Filter: (status = 'pending'::text)
+(2 rows)
+
+INSERT INTO orders SELECT g, g % 500, CASE WHEN g % 10 = 0 THEN 'pending' ELSE 'delivered' END, now() - g * interval '1 minute' FROM generate_series(1, 5000) g;
+INSERT 0 5000
+SELECT pg_restore_relation_stats('schemaname','public','relname','orders','relpages',125000::integer,'reltuples',10000000::real,'relallvisible',120000::integer);
+ pg_restore_relation_stats 
+---------------------------
+ t
+(1 row)
+
+SELECT pg_relation_size('orders') / 8192 AS physical_pages;
+ physical_pages 
+----------------
+             42
+(1 row)
+
+--- 3. 5k physical rows (~physical_pages) + injected stats
+EXPLAIN SELECT * FROM orders WHERE customer_id = 42;
+                                    QUERY PLAN                                     
+-----------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=4.44..40.24 rows=20 width=56)
+   Recheck Cond: (customer_id = 42)
+   ->  Bitmap Index Scan on orders_customer_idx  (cost=0.00..4.43 rows=20 width=0)
+         Index Cond: (customer_id = 42)
+(4 rows)
+
+EXPLAIN SELECT * FROM orders WHERE status = 'pending';
+                       QUERY PLAN                        
+---------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..84.00 rows=17 width=56)
+   Filter: (status = 'pending'::text)
+(2 rows)
+
+ANALYZE orders;
+ANALYZE
+--- 4. 5k rows, real ANALYZE
+EXPLAIN SELECT * FROM orders WHERE customer_id = 42;
+                                    QUERY PLAN                                     
+-----------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=4.36..27.99 rows=10 width=33)
+   Recheck Cond: (customer_id = 42)
+   ->  Bitmap Index Scan on orders_customer_idx  (cost=0.00..4.36 rows=10 width=0)
+         Index Cond: (customer_id = 42)
+(4 rows)
+
+--- 5. EXPLAIN (GENERIC_PLAN)
+EXPLAIN (GENERIC_PLAN, FORMAT JSON) SELECT * FROM orders WHERE customer_id = $1 LIMIT $2;
+                   QUERY PLAN                   
+------------------------------------------------
+ [                                             +
+   {                                           +
+     "Plan": {                                 +
+       "Node Type": "Limit",                   +
+       "Parallel Aware": false,                +
+       "Async Capable": false,                 +
+       "Startup Cost": 0.28,                   +
+       "Total Cost": 4.27,                     +
+       "Plan Rows": 1,                         +
+       "Plan Width": 33,                       +
+       "Disabled": false,                      +
+       "Plans": [                              +
+         {                                     +
+           "Node Type": "Index Scan",          +
+           "Parent Relationship": "Outer",     +
+           "Parallel Aware": false,            +
+           "Async Capable": false,             +
+           "Scan Direction": "Forward",        +
+           "Index Name": "orders_customer_idx",+
+           "Relation Name": "orders",          +
+           "Alias": "orders",                  +
+           "Startup Cost": 0.28,               +
+           "Total Cost": 40.13,                +
+           "Plan Rows": 10,                    +
+           "Plan Width": 33,                   +
+           "Disabled": false,                  +
+           "Index Cond": "(customer_id = $1)"  +
+         }                                     +
+       ]                                       +
+     }                                         +
+   }                                           +
+ ]
+(1 row)
+
+EXPLAIN (GENERIC_PLAN) SELECT * FROM orders WHERE created_at > $1::timestamptz ORDER BY created_at DESC;
+                            QUERY PLAN                            
+------------------------------------------------------------------
+ Sort  (cost=193.71..197.88 rows=1667 width=33)
+   Sort Key: created_at DESC
+   ->  Seq Scan on orders  (cost=0.00..104.50 rows=1667 width=33)
+         Filter: (created_at > $1)
+(4 rows)
+
+--- 6. EXPLAIN INSERT/UPDATE inside READ ONLY transaction
+BEGIN READ ONLY;
+BEGIN
+EXPLAIN (GENERIC_PLAN) INSERT INTO orders (id, customer_id, status, created_at) VALUES ($1, $2, $3, $4);
+                     QUERY PLAN                     
+----------------------------------------------------
+ Insert on orders  (cost=0.00..0.01 rows=0 width=0)
+   ->  Result  (cost=0.00..0.01 rows=1 width=56)
+(2 rows)
+
+EXPLAIN (GENERIC_PLAN) UPDATE orders SET status = $1 WHERE id = $2;
+                                   QUERY PLAN                                    
+---------------------------------------------------------------------------------
+ Update on orders  (cost=0.28..8.30 rows=0 width=0)
+   ->  Index Scan using orders_pkey on orders  (cost=0.28..8.30 rows=1 width=38)
+         Index Cond: (id = $2)
+(3 rows)
+
+ROLLBACK;
+ROLLBACK
+--- 6b. EXPLAIN ANALYZE of DML inside READ ONLY transaction must fail
+BEGIN READ ONLY;
+BEGIN
+EXPLAIN ANALYZE UPDATE orders SET status = 'x' WHERE id = 1;
+ERROR:  cannot execute UPDATE in a read-only transaction
+ROLLBACK;
+ROLLBACK
+--- 7. privilege check
+DROP ROLE IF EXISTS ci_reader;
+DROP ROLE
+CREATE ROLE ci_reader LOGIN;
+NOTICE:  role "ci_reader" does not exist, skipping
+CREATE ROLE
+GRANT SELECT ON orders TO ci_reader;
+GRANT
+SET ROLE ci_reader;
+SET
+SELECT pg_restore_relation_stats('schemaname','public','relname','orders','reltuples',1::real);
+ERROR:  permission denied for table orders
+RESET ROLE;
+RESET
+--- 8. pg_stats most_common_vals contain real data values
+SELECT attname, most_common_vals FROM pg_stats WHERE tablename = 'orders' AND attname = 'status';
+ attname |  most_common_vals   
+---------+---------------------
+ status  | {delivered,pending}
+(1 row)
+

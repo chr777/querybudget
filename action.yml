@@ -1,0 +1,100 @@
+name: QueryBudget
+description: Catch PostgreSQL performance regressions in pull requests (N+1 queries, query budgets, execution plans).
+author: chr777
+branding:
+  icon: database
+  color: blue
+
+inputs:
+  run:
+    description: >-
+      Optional command (run through the shell) that executes your tests with query capture enabled.
+      Leave empty when a previous step already ran the tests with QUERYBUDGET_CAPTURE=1.
+    required: false
+    default: ''
+  working-directory:
+    description: Directory containing querybudget.config.json and the captures.
+    required: false
+    default: '.'
+  config:
+    description: 'Path to the configuration file (default: querybudget.config.* found from working-directory).'
+    required: false
+    default: ''
+  captures:
+    description: 'Capture file or directory (default: capture.directory from the config, .querybudget).'
+    required: false
+    default: ''
+  baseline:
+    description: >-
+      Committed baseline to compare against (default: compare.baseline from the config, used when the file exists).
+      Set to "false" to disable.
+    required: false
+    default: ''
+  base:
+    description: >-
+      Compare mode: a baseline file or a capture directory from the base branch. Only changes are reported
+      (new findings, query count increases, plan regressions); problems that already exist in the base are left out.
+    required: false
+    default: ''
+  plans:
+    description: Plans file from `querybudget plans` (or the output path when collect-plans is true).
+    required: false
+    default: ''
+  collect-plans:
+    description: >-
+      Collect generic execution plans (EXPLAIN (GENERIC_PLAN), never EXPLAIN ANALYZE; nothing is executed)
+      for the captured statements. Needs database-url and PostgreSQL 16+. Use a CI database, never production.
+    required: false
+    default: 'false'
+  database-url:
+    description: >-
+      Connection string for collect-plans. Pass it from a secret or the service container; it is masked in the log.
+      A role with SELECT on the captured tables is enough.
+    required: false
+    default: ''
+  fail-on:
+    description: Lowest severity that fails the step (critical, error, warning, never). Default from the config (error).
+    required: false
+    default: ''
+  annotations:
+    description: Emit file annotations for findings.
+    required: false
+    default: 'true'
+  summary:
+    description: Write the report to the job summary.
+    required: false
+    default: 'true'
+  comment:
+    description: >-
+      Create or update one pull request comment with the report. Needs `permissions: pull-requests: write`;
+      pull requests from forks only get a read-only token, so the action then logs a warning and relies on the job summary.
+    required: false
+    default: 'false'
+  github-token:
+    description: Token used only for the pull request comment.
+    required: false
+    default: '${{ github.token }}'
+  report:
+    description: 'Where to write the JSON report (default: <capture directory>/report.json).'
+    required: false
+    default: ''
+
+outputs:
+  status:
+    description: passed or failed
+  report:
+    description: Path of the JSON report
+  findings:
+    description: Number of findings at warning level or above
+  n-plus-one:
+    description: Number of N+1 patterns
+  budget-violations:
+    description: Number of budget violations
+  regressions:
+    description: Query count increases plus plan regressions
+  queries:
+    description: Number of captured queries
+
+runs:
+  using: node24
+  main: packages/github-action/dist/index.mjs

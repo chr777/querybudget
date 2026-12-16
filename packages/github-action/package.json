@@ -1,0 +1,29 @@
+{
+  "name": "@querybudget/github-action",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Source of the QueryBudget GitHub Action (action.yml at the repository root). Bundled into dist/ and committed.",
+  "license": "MIT",
+  "author": "chr777",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@querybudget/source": "./src/index.ts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@querybudget/core": "workspace:^",
+    "@querybudget/pg": "workspace:^",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.6",
+    "esbuild": "^0.28.2",
+    "yaml": "^2.9.1"
+  }
+}

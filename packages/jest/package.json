@@ -1,0 +1,76 @@
+{
+  "name": "@querybudget/jest",
+  "version": "0.1.0",
+  "description": "Jest integration for QueryBudget: queryBudget(), toRespectQueryBudget / toHaveNoNPlusOne matchers and per-test query capture.",
+  "keywords": [
+    "jest",
+    "postgresql",
+    "n+1",
+    "query-budget",
+    "testing"
+  ],
+  "license": "MIT",
+  "author": "chr777",
+  "homepage": "https://github.com/chr777/querybudget/tree/main/packages/jest#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chr777/querybudget.git",
+    "directory": "packages/jest"
+  },
+  "bugs": "https://github.com/chr777/querybudget/issues",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@querybudget/source": "./src/index.ts",
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./setup": {
+      "@querybudget/source": "./src/setup.ts",
+      "import": {
+        "types": "./dist/setup.d.mts",
+        "default": "./dist/setup.mjs"
+      },
+      "require": {
+        "types": "./dist/setup.d.cts",
+        "default": "./dist/setup.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.cts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/setup.*",
+    "./src/setup.ts"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@querybudget/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "jest": ">=29.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}

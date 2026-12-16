@@ -1,0 +1,66 @@
+{
+  "name": "@querybudget/vitest",
+  "version": "0.1.0",
+  "description": "Vitest integration for QueryBudget: queryBudget(), toRespectQueryBudget / toHaveNoNPlusOne matchers and per-test query capture.",
+  "keywords": [
+    "vitest",
+    "postgresql",
+    "n+1",
+    "query-budget",
+    "testing"
+  ],
+  "license": "MIT",
+  "author": "chr777",
+  "homepage": "https://github.com/chr777/querybudget/tree/main/packages/vitest#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chr777/querybudget.git",
+    "directory": "packages/vitest"
+  },
+  "bugs": "https://github.com/chr777/querybudget/issues",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@querybudget/source": "./src/index.ts",
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      }
+    },
+    "./setup": {
+      "@querybudget/source": "./src/setup.ts",
+      "import": {
+        "types": "./dist/setup.d.mts",
+        "default": "./dist/setup.mjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.mts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/setup.*",
+    "./src/setup.ts"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@querybudget/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "vitest": ">=5.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

@@ -35,6 +35,8 @@ jobs:
       - run: pnpm install --frozen-lockfile && pnpm build
       - name: The committed GitHub Action bundle matches the source
         run: git diff --exit-code -- packages/github-action/dist
+      - name: Generate the Prisma client (the integration tests are type-checked)
+        run: pnpm --filter @querybudget/integration-tests generate
       - run: pnpm lint && pnpm typecheck && pnpm test
       - name: Pack the npm packages
         run: |

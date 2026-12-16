@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import { analyze, readCapture, resolveConfig } from '@querybudget/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -22,7 +23,13 @@ if (!built && process.env.CI)
 function childEnv(extra: Record<string, string>): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (!key.startsWith('VITEST') && key !== 'NODE_OPTIONS' && !key.startsWith('QUERYBUDGET_'))
+    // FORCE_COLOR (set by CI) would win over NO_COLOR in the child and colour its output.
+    if (
+      !key.startsWith('VITEST') &&
+      key !== 'NODE_OPTIONS' &&
+      key !== 'FORCE_COLOR' &&
+      !key.startsWith('QUERYBUDGET_')
+    )
       env[key] = value;
   }
   return { ...env, NO_COLOR: '1', ...extra };
@@ -53,7 +60,7 @@ describe.skipIf(!built)('@querybudget/jest setup (end to end, built package)', (
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
   it('runs the matchers', () => {
-    const output = `${String(result.stdout)}\n${String(result.stderr)}`;
+    const output = stripVTControlCharacters(`${String(result.stdout)}\n${String(result.stderr)}`);
     expect(output).toMatch(/Tests:\s+6 passed, 6 total/);
     expect(result.status).toBe(0);
   });

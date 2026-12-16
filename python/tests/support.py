@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 CONFORMANCE = ROOT / "conformance"
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@localhost:54329/querybudget")
+# SQLAlchemy needs the dialect and driver in the scheme; libpq accepts postgres:// and postgresql://.
+SQLALCHEMY_URL = re.sub(r"^postgres(?:ql)?://", "postgresql+psycopg://", DATABASE_URL, count=1)
 
 
 def database_available() -> bool:

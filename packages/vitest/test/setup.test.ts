@@ -15,7 +15,13 @@ const vitestBin = join(dirname(require.resolve('vitest/package.json')), 'vitest.
 function childEnv(extra: Record<string, string>): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (!key.startsWith('VITEST') && key !== 'NODE_OPTIONS' && !key.startsWith('QUERYBUDGET_'))
+    // FORCE_COLOR (set by CI) would win over NO_COLOR in the child and colour its output.
+    if (
+      !key.startsWith('VITEST') &&
+      key !== 'NODE_OPTIONS' &&
+      key !== 'FORCE_COLOR' &&
+      !key.startsWith('QUERYBUDGET_')
+    )
       env[key] = value;
   }
   return { ...env, NO_COLOR: '1', ...extra };

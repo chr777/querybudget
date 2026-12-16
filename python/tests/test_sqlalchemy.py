@@ -5,7 +5,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from support import DATABASE_URL, requires_db
+from support import SQLALCHEMY_URL, requires_db
 
 sqlalchemy = pytest.importorskip("sqlalchemy")
 from sqlalchemy import ForeignKey, String, create_engine, select, text  # noqa: E402
@@ -16,7 +16,7 @@ import querybudget.sqlalchemy as qb_sqlalchemy  # noqa: E402
 from querybudget import QueryBudgetError, assert_no_n_plus_one, query_budget, track_queries  # noqa: E402
 
 pytestmark = requires_db
-URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+URL = SQLALCHEMY_URL
 
 
 class Base(DeclarativeBase):

@@ -35,7 +35,7 @@ updates:
       actions:
         patterns: ['*']
 
-  - package-ecosystem: docker
+  - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: monthly

@@ -1,0 +1,56 @@
+{
+  "name": "@querybudget/cli",
+  "version": "0.1.0",
+  "description": "QueryBudget command line: capture, analyze, compare and baseline PostgreSQL query behaviour in CI.",
+  "keywords": [
+    "postgresql",
+    "n+1",
+    "query-budget",
+    "cli",
+    "ci",
+    "explain"
+  ],
+  "license": "MIT",
+  "author": "chr777",
+  "homepage": "https://github.com/chr777/querybudget/tree/main/packages/cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chr777/querybudget.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/chr777/querybudget/issues",
+  "type": "module",
+  "bin": {
+    "querybudget": "./dist/bin.mjs"
+  },
+  "exports": {
+    ".": {
+      "@querybudget/source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@querybudget/core": "workspace:^",
+    "@querybudget/pg": "workspace:^",
+    "commander": "^15.1.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.6"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

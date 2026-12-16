@@ -4,5 +4,13 @@ packages:
   - examples/*
   - benchmarks
 permissions:
+  '@parcel/watcher':
+    build: false
+  '@prisma/engines':
+    build: false
+  esbuild:
+    build: false
+  prisma:
+    build: false
   tsdown:
     skills: false

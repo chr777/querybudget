@@ -55,7 +55,7 @@ jobs:
 ### Python: capture with pytest, analyze with the action
 
 ```yaml
-- uses: astral-sh/setup-uv@v10
+- uses: astral-sh/setup-uv@v10.4.2
 - run: uv sync --locked
 - run: uv run pytest --querybudget # writes .querybudget/captures/pytest-*.json
 - uses: chr777/querybudget@v1

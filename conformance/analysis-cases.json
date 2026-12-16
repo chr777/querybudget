@@ -1,0 +1,2934 @@
+{
+  "description": "Scope traces with expected N+1 findings and budget violations. Shared by the TypeScript and Python test suites. valuesHash stands in for the keyed hash of bound values: equal strings mean equal values.",
+  "nPlusOneDefaults": {
+    "threshold": 5,
+    "includeWrites": true,
+    "pollingMinIntervalMs": 50
+  },
+  "nPlusOne": [
+    {
+      "id": "classic-n-plus-one",
+      "description": "1 query returns 8 rows, then 8 lookups with different ids",
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts ORDER BY id LIMIT $1",
+          "valuesHash": "p0",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "n-plus-one",
+            "severity": "error",
+            "executions": 8,
+            "sqlIndex": 1,
+            "data": {
+              "parentMatch": true,
+              "confidence": "high",
+              "distinctValues": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "critical-with-parent",
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p0",
+          "rows": 12,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v8",
+          "rows": 1,
+          "startMs": 18.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v9",
+          "rows": 1,
+          "startMs": 19.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v10",
+          "rows": 1,
+          "startMs": 20.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v11",
+          "rows": 1,
+          "startMs": 21.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "n-plus-one",
+            "severity": "critical",
+            "executions": 12,
+            "sqlIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "critical-by-volume",
+      "queries": [
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v8",
+          "rows": 1,
+          "startMs": 18.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v9",
+          "rows": 1,
+          "startMs": 19.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v10",
+          "rows": 1,
+          "startMs": 20.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v11",
+          "rows": 1,
+          "startMs": 21.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v12",
+          "rows": 1,
+          "startMs": 22.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v13",
+          "rows": 1,
+          "startMs": 23.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v14",
+          "rows": 1,
+          "startMs": 24.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v15",
+          "rows": 1,
+          "startMs": 25.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v16",
+          "rows": 1,
+          "startMs": 26.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v17",
+          "rows": 1,
+          "startMs": 27.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v18",
+          "rows": 1,
+          "startMs": 28.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v19",
+          "rows": 1,
+          "startMs": 29.0,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "n-plus-one",
+            "severity": "critical",
+            "executions": 20,
+            "sqlIndex": 0,
+            "data": {
+              "confidence": "medium",
+              "parentMatch": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "below-threshold",
+      "queries": [
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "id": "identical-repeats",
+      "description": "same values every time: redundant query / cache miss",
+      "queries": [
+        {
+          "sql": "SELECT * FROM settings WHERE key = $1",
+          "valuesHash": "same",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM settings WHERE key = $1",
+          "valuesHash": "same",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM settings WHERE key = $1",
+          "valuesHash": "same",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM settings WHERE key = $1",
+          "valuesHash": "same",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM settings WHERE key = $1",
+          "valuesHash": "same",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM settings WHERE key = $1",
+          "valuesHash": "same",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "repeated-query",
+            "severity": "warning",
+            "executions": 6,
+            "sqlIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "polling",
+      "description": "identical values at a regular 200ms cadence",
+      "queries": [
+        {
+          "sql": "SELECT status FROM jobs WHERE id = $1",
+          "valuesHash": "job",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/poll.ts",
+            "line": 9,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT status FROM jobs WHERE id = $1",
+          "valuesHash": "job",
+          "rows": 1,
+          "startMs": 210.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/poll.ts",
+            "line": 9,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT status FROM jobs WHERE id = $1",
+          "valuesHash": "job",
+          "rows": 1,
+          "startMs": 410.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/poll.ts",
+            "line": 9,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT status FROM jobs WHERE id = $1",
+          "valuesHash": "job",
+          "rows": 1,
+          "startMs": 610.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/poll.ts",
+            "line": 9,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT status FROM jobs WHERE id = $1",
+          "valuesHash": "job",
+          "rows": 1,
+          "startMs": 810.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/poll.ts",
+            "line": 9,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT status FROM jobs WHERE id = $1",
+          "valuesHash": "job",
+          "rows": 1,
+          "startMs": 1010.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/poll.ts",
+            "line": 9,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "polling",
+            "severity": "info",
+            "executions": 6,
+            "sqlIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "reread-after-write",
+      "description": "identical read after each write to the same table is legitimate",
+      "queries": [
+        {
+          "sql": "SELECT balance FROM accounts WHERE id = $1",
+          "valuesHash": "acct",
+          "rows": 1,
+          "startMs": 0.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "UPDATE accounts SET balance = balance - $1 WHERE id = $2",
+          "valuesHash": "w0",
+          "rows": 1,
+          "startMs": 1.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT balance FROM accounts WHERE id = $1",
+          "valuesHash": "acct",
+          "rows": 1,
+          "startMs": 2.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "UPDATE accounts SET balance = balance - $1 WHERE id = $2",
+          "valuesHash": "w1",
+          "rows": 1,
+          "startMs": 3.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT balance FROM accounts WHERE id = $1",
+          "valuesHash": "acct",
+          "rows": 1,
+          "startMs": 4.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "UPDATE accounts SET balance = balance - $1 WHERE id = $2",
+          "valuesHash": "w2",
+          "rows": 1,
+          "startMs": 5.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT balance FROM accounts WHERE id = $1",
+          "valuesHash": "acct",
+          "rows": 1,
+          "startMs": 6.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "UPDATE accounts SET balance = balance - $1 WHERE id = $2",
+          "valuesHash": "w3",
+          "rows": 1,
+          "startMs": 7.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT balance FROM accounts WHERE id = $1",
+          "valuesHash": "acct",
+          "rows": 1,
+          "startMs": 8.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "UPDATE accounts SET balance = balance - $1 WHERE id = $2",
+          "valuesHash": "w4",
+          "rows": 1,
+          "startMs": 9.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT balance FROM accounts WHERE id = $1",
+          "valuesHash": "acct",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "UPDATE accounts SET balance = balance - $1 WHERE id = $2",
+          "valuesHash": "w5",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "repeated-write",
+            "severity": "error",
+            "executions": 6,
+            "sqlIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch-loading",
+      "description": "DataLoader-style single IN query",
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 50,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id IN ($1, $2, $3, $4, $5)",
+          "valuesHash": "b",
+          "rows": 5,
+          "startMs": 1,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "id": "batches-in-loop",
+      "queries": [
+        {
+          "sql": "SELECT * FROM users WHERE id IN ($1, $2)",
+          "valuesHash": "b2",
+          "rows": 1,
+          "startMs": 2.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id IN ($1, $2, $3)",
+          "valuesHash": "b3",
+          "rows": 1,
+          "startMs": 3.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id IN ($1, $2, $3, $4)",
+          "valuesHash": "b4",
+          "rows": 1,
+          "startMs": 4.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id IN ($1, $2, $3, $4, $5)",
+          "valuesHash": "b5",
+          "rows": 1,
+          "startMs": 5.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id IN ($1, $2, $3, $4, $5, $6)",
+          "valuesHash": "b6",
+          "rows": 1,
+          "startMs": 6.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id IN ($1, $2, $3, $4, $5, $6, $7)",
+          "valuesHash": "b7",
+          "rows": 1,
+          "startMs": 7.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id IN ($1, $2, $3, $4, $5, $6, $7, $8)",
+          "valuesHash": "b8",
+          "rows": 1,
+          "startMs": 8.0,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "n-plus-one",
+            "severity": "warning",
+            "executions": 7,
+            "sqlIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "n-plus-one-inserts",
+      "queries": [
+        {
+          "sql": "INSERT INTO audit_log (user_id, action) VALUES ($1, $2)",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "INSERT INTO audit_log (user_id, action) VALUES ($1, $2)",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "INSERT INTO audit_log (user_id, action) VALUES ($1, $2)",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "INSERT INTO audit_log (user_id, action) VALUES ($1, $2)",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "INSERT INTO audit_log (user_id, action) VALUES ($1, $2)",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "INSERT INTO audit_log (user_id, action) VALUES ($1, $2)",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "INSERT INTO audit_log (user_id, action) VALUES ($1, $2)",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "repeated-write",
+            "severity": "error",
+            "executions": 7,
+            "sqlIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "directive-ignore",
+      "queries": [
+        {
+          "sql": "SELECT * FROM users WHERE id = $1 /* querybudget:ignore n-plus-one */",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1 /* querybudget:ignore n-plus-one */",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1 /* querybudget:ignore n-plus-one */",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1 /* querybudget:ignore n-plus-one */",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1 /* querybudget:ignore n-plus-one */",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1 /* querybudget:ignore n-plus-one */",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1 /* querybudget:ignore n-plus-one */",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1 /* querybudget:ignore n-plus-one */",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "id": "utility-statements-ignored",
+      "queries": [
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 0.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SAVEPOINT sp",
+          "valuesHash": "s",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SAVEPOINT sp",
+          "valuesHash": "s",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SAVEPOINT sp",
+          "valuesHash": "s",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SAVEPOINT sp",
+          "valuesHash": "s",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SAVEPOINT sp",
+          "valuesHash": "s",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SAVEPOINT sp",
+          "valuesHash": "s",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 0.0,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "id": "concurrent-fan-out",
+      "description": "Promise.all over ids: overlapping executions",
+      "queries": [
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 5.0
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 10.1,
+          "durationMs": 5.0
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 10.2,
+          "durationMs": 5.0
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 10.3,
+          "durationMs": 5.0
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 10.4,
+          "durationMs": 5.0
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 10.5,
+          "durationMs": 5.0
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "n-plus-one",
+            "severity": "error",
+            "executions": 6,
+            "sqlIndex": 0,
+            "data": {
+              "concurrent": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "values-not-captured",
+      "queries": [
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "n-plus-one",
+            "severity": "error",
+            "executions": 6,
+            "sqlIndex": 0,
+            "data": {
+              "confidence": "low",
+              "distinctValues": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "django-style-pyformat",
+      "queries": [
+        {
+          "sql": "SELECT \"app_author\".\"id\" FROM \"app_author\"",
+          "valuesHash": "a",
+          "rows": 6,
+          "startMs": 0,
+          "durationMs": 0.5,
+          "paramStyle": "pyformat"
+        },
+        {
+          "sql": "SELECT \"app_book\".\"id\" FROM \"app_book\" WHERE \"app_book\".\"author_id\" = %s",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 1.0,
+          "durationMs": 0.5,
+          "paramStyle": "pyformat"
+        },
+        {
+          "sql": "SELECT \"app_book\".\"id\" FROM \"app_book\" WHERE \"app_book\".\"author_id\" = %s",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 2.0,
+          "durationMs": 0.5,
+          "paramStyle": "pyformat"
+        },
+        {
+          "sql": "SELECT \"app_book\".\"id\" FROM \"app_book\" WHERE \"app_book\".\"author_id\" = %s",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 3.0,
+          "durationMs": 0.5,
+          "paramStyle": "pyformat"
+        },
+        {
+          "sql": "SELECT \"app_book\".\"id\" FROM \"app_book\" WHERE \"app_book\".\"author_id\" = %s",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 4.0,
+          "durationMs": 0.5,
+          "paramStyle": "pyformat"
+        },
+        {
+          "sql": "SELECT \"app_book\".\"id\" FROM \"app_book\" WHERE \"app_book\".\"author_id\" = %s",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 5.0,
+          "durationMs": 0.5,
+          "paramStyle": "pyformat"
+        },
+        {
+          "sql": "SELECT \"app_book\".\"id\" FROM \"app_book\" WHERE \"app_book\".\"author_id\" = %s",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 6.0,
+          "durationMs": 0.5,
+          "paramStyle": "pyformat"
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "n-plus-one",
+            "severity": "error",
+            "executions": 6,
+            "sqlIndex": 1,
+            "data": {
+              "parentMatch": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custom-threshold",
+      "nPlusOne": {
+        "threshold": 3
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": [
+          {
+            "kind": "n-plus-one",
+            "severity": "error",
+            "executions": 3,
+            "sqlIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "config-ignore-pattern",
+      "nPlusOne": {
+        "ignore": [
+          {
+            "pattern": "FROM feature_flags"
+          }
+        ]
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM feature_flags WHERE name = $1",
+          "valuesHash": "v8",
+          "rows": 1,
+          "startMs": 18.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        }
+      ],
+      "expect": {
+        "findings": []
+      }
+    }
+  ],
+  "budgets": [
+    {
+      "id": "max-queries-error",
+      "budget": {
+        "maxQueries": 5
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 30,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "INSERT INTO views (post_id) VALUES ($1)",
+          "valuesHash": "x",
+          "rows": 1,
+          "startMs": 31,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 32,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": [
+        {
+          "metric": "maxQueries",
+          "severity": "error",
+          "actual": 10,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": "max-queries-count-utility",
+      "budget": {
+        "maxQueries": 11,
+        "countUtility": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 30,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "INSERT INTO views (post_id) VALUES ($1)",
+          "valuesHash": "x",
+          "rows": 1,
+          "startMs": 31,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 32,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": [
+        {
+          "metric": "maxQueries",
+          "severity": "error",
+          "actual": 12,
+          "limit": 11
+        }
+      ]
+    },
+    {
+      "id": "warn-and-error-thresholds",
+      "budget": {
+        "maxQueries": {
+          "warn": 8,
+          "error": 20
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 30,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "INSERT INTO views (post_id) VALUES ($1)",
+          "valuesHash": "x",
+          "rows": 1,
+          "startMs": 31,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 32,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": [
+        {
+          "metric": "maxQueries",
+          "severity": "warning",
+          "actual": 10,
+          "limit": 8
+        }
+      ]
+    },
+    {
+      "id": "level-warning",
+      "budget": {
+        "maxQueries": 3,
+        "level": "warning"
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 30,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "INSERT INTO views (post_id) VALUES ($1)",
+          "valuesHash": "x",
+          "rows": 1,
+          "startMs": 31,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 32,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": [
+        {
+          "metric": "maxQueries",
+          "severity": "warning",
+          "actual": 10,
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "id": "per-fingerprint",
+      "budget": {
+        "maxQueriesPerFingerprint": 3
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 30,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "INSERT INTO views (post_id) VALUES ($1)",
+          "valuesHash": "x",
+          "rows": 1,
+          "startMs": 31,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 32,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": [
+        {
+          "metric": "maxQueriesPerFingerprint",
+          "severity": "error",
+          "actual": 8,
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "id": "max-writes",
+      "budget": {
+        "maxWrites": 0
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 30,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "INSERT INTO views (post_id) VALUES ($1)",
+          "valuesHash": "x",
+          "rows": 1,
+          "startMs": 31,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 32,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": [
+        {
+          "metric": "maxWrites",
+          "severity": "error",
+          "actual": 1,
+          "limit": 0
+        }
+      ]
+    },
+    {
+      "id": "max-n-plus-one",
+      "budget": {
+        "maxNPlusOne": 0
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 30,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "INSERT INTO views (post_id) VALUES ($1)",
+          "valuesHash": "x",
+          "rows": 1,
+          "startMs": 31,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 32,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": [
+        {
+          "metric": "maxNPlusOne",
+          "severity": "error",
+          "actual": 1,
+          "limit": 0
+        }
+      ]
+    },
+    {
+      "id": "within-budget",
+      "budget": {
+        "maxQueries": 50,
+        "maxNPlusOne": 1,
+        "maxWrites": 5
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v2",
+          "rows": 1,
+          "startMs": 12.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v3",
+          "rows": 1,
+          "startMs": 13.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v4",
+          "rows": 1,
+          "startMs": 14.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v5",
+          "rows": 1,
+          "startMs": 15.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v6",
+          "rows": 1,
+          "startMs": 16.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v7",
+          "rows": 1,
+          "startMs": 17.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 30,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "INSERT INTO views (post_id) VALUES ($1)",
+          "valuesHash": "x",
+          "rows": 1,
+          "startMs": 31,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "COMMIT",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 32,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": []
+    },
+    {
+      "id": "duration",
+      "budget": {
+        "maxQueryDurationMs": 2,
+        "maxTotalDurationMs": {
+          "warn": 3
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT * FROM posts LIMIT $1",
+          "valuesHash": "p",
+          "rows": 8,
+          "startMs": 0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v0",
+          "rows": 1,
+          "startMs": 10.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT * FROM users WHERE id = $1",
+          "valuesHash": "v1",
+          "rows": 1,
+          "startMs": 11.0,
+          "durationMs": 0.5,
+          "source": {
+            "file": "src/users.ts",
+            "line": 42,
+            "column": null,
+            "function": null
+          }
+        },
+        {
+          "sql": "SELECT pg_sleep($1)",
+          "valuesHash": "s",
+          "rows": 1,
+          "startMs": 40,
+          "durationMs": 12.5
+        }
+      ],
+      "expect": [
+        {
+          "metric": "maxQueryDurationMs",
+          "severity": "error",
+          "actual": 12.5,
+          "limit": 2
+        },
+        {
+          "metric": "maxTotalDurationMs",
+          "severity": "warning",
+          "actual": 14,
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "id": "directive-ignore-budget",
+      "budget": {
+        "maxQueries": 1
+      },
+      "queries": [
+        {
+          "sql": "SELECT 1 /* querybudget:ignore budget */",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 0.0,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT 2 /* querybudget:ignore budget */",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 1,
+          "durationMs": 0.5
+        },
+        {
+          "sql": "SELECT * FROM t",
+          "valuesHash": null,
+          "rows": 1,
+          "startMs": 2,
+          "durationMs": 0.5
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

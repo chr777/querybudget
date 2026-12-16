@@ -1,0 +1,263 @@
+{
+  "cases": [
+    { "id": "param-simple", "sql": "SELECT * FROM users WHERE id = $1" },
+    { "id": "literal-int", "sql": "select *   from users where id = 42" },
+    { "id": "literal-comment-line", "sql": "SELECT * FROM users WHERE id = 7 -- trailing comment" },
+    {
+      "id": "literal-comment-block-nested",
+      "sql": "SELECT * /* outer /* nested */ still comment */ FROM users WHERE id = 7"
+    },
+    { "id": "whitespace-newlines", "sql": "SELECT *\n\tFROM users\n WHERE id = $1;" },
+    { "id": "in-list-literals-3", "sql": "SELECT * FROM users WHERE id IN (1, 2, 3)" },
+    { "id": "in-list-literals-5", "sql": "SELECT * FROM users WHERE id IN (1,2,3,4,5)" },
+    { "id": "in-list-params", "sql": "SELECT * FROM users WHERE id IN ($1, $2, $3, $4)" },
+    { "id": "in-list-casted", "sql": "SELECT * FROM users WHERE id IN ($1::int, $2::int)" },
+    {
+      "id": "in-subquery",
+      "sql": "SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE total > 100)"
+    },
+    { "id": "any-array-param", "sql": "SELECT * FROM users WHERE id = ANY($1)" },
+    { "id": "array-literal", "sql": "SELECT * FROM users WHERE tags && ARRAY['a', 'b', 'c']" },
+    {
+      "id": "prisma-select",
+      "sql": "SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"email\" FROM \"public\".\"User\" WHERE (\"public\".\"User\".\"id\" = $1 AND 1=1) LIMIT $2 OFFSET $3"
+    },
+    {
+      "id": "prisma-in",
+      "sql": "SELECT \"public\".\"Post\".\"id\", \"public\".\"Post\".\"authorId\" FROM \"public\".\"Post\" WHERE \"public\".\"Post\".\"authorId\" IN ($1,$2,$3) OFFSET $4"
+    },
+    {
+      "id": "prisma-enum-cast",
+      "sql": "SELECT \"id\" FROM \"public\".\"User\" WHERE \"role\" = CAST($1::text AS \"public\".\"Role\") AND \"kind\" = $2::\"public\".\"Kind\""
+    },
+    {
+      "id": "drizzle-select",
+      "sql": "select \"id\", \"name\" from \"users\" where \"users\".\"id\" = $1"
+    },
+    {
+      "id": "typeorm-select",
+      "sql": "SELECT \"User\".\"id\" AS \"User_id\", \"User\".\"name\" AS \"User_name\" FROM \"user\" \"User\" WHERE ((\"User\".\"id\" = $1)) LIMIT 1"
+    },
+    {
+      "id": "quoted-lowercase-equals-unquoted",
+      "sql": "SELECT \"id\" FROM \"users\" WHERE \"id\" = $1"
+    },
+    { "id": "unquoted-equivalent", "sql": "SELECT id FROM users WHERE id = $1" },
+    { "id": "quoted-escape", "sql": "SELECT \"we\"\"ird\" FROM \"My Table\" WHERE \"Col\" = 'x'" },
+    {
+      "id": "string-escapes",
+      "sql": "SELECT 'it''s', E'line\\n\\'q\\'', U&'d\\0061t\\+000061', B'1010', X'1F', N'nat' FROM t"
+    },
+    {
+      "id": "dollar-quoted",
+      "sql": "SELECT $$it's $1 a ; string$$, $fn$ nested $$ inner $$ $fn$ FROM t"
+    },
+    {
+      "id": "numbers",
+      "sql": "SELECT 1, 1.5, .5, 1e10, 2.5E-3, 0x1F, 0o17, 0b101, 1_000_000 FROM t"
+    },
+    {
+      "id": "negative-numbers",
+      "sql": "SELECT a - 1, b-1, -5, c * -2 FROM t WHERE x = -1 AND y BETWEEN -10 AND 10"
+    },
+    {
+      "id": "booleans",
+      "sql": "SELECT * FROM t WHERE active = true AND deleted = FALSE AND note IS NULL"
+    },
+    {
+      "id": "typed-literals",
+      "sql": "SELECT now() - interval '1 day', date '2024-01-01', 'abc'::text, '{}'::jsonb FROM t"
+    },
+    {
+      "id": "casts-column",
+      "sql": "SELECT created_at::date, id::text FROM events WHERE kind = $1::text"
+    },
+    {
+      "id": "order-by-positional",
+      "sql": "SELECT a, count(*) FROM t GROUP BY 1 ORDER BY 2 DESC, coalesce(b, 1) LIMIT 10"
+    },
+    {
+      "id": "order-by-column",
+      "sql": "SELECT * FROM posts ORDER BY created_at DESC NULLS LAST LIMIT $1 OFFSET $2"
+    },
+    {
+      "id": "insert-single",
+      "sql": "INSERT INTO posts (title, user_id) VALUES ($1, $2) RETURNING id"
+    },
+    {
+      "id": "insert-multi-row",
+      "sql": "INSERT INTO posts (title, user_id) VALUES ($1, $2), ($3, $4), ($5, $6) RETURNING id"
+    },
+    {
+      "id": "insert-multi-literal",
+      "sql": "INSERT INTO posts (title, user_id) VALUES ('a', 1), ('b', 2) RETURNING id"
+    },
+    {
+      "id": "insert-upsert",
+      "sql": "INSERT INTO t (id, x) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET x = EXCLUDED.x"
+    },
+    { "id": "update", "sql": "UPDATE users SET name = $1, updated_at = now() WHERE id = $2" },
+    {
+      "id": "update-from",
+      "sql": "UPDATE orders o SET status = 'paid' FROM payments p WHERE p.order_id = o.id AND p.id = $1"
+    },
+    { "id": "delete", "sql": "DELETE FROM sessions WHERE expires_at < now() - interval '30 days'" },
+    {
+      "id": "delete-using",
+      "sql": "DELETE FROM line_items li USING orders o WHERE li.order_id = o.id AND o.id = $1"
+    },
+    {
+      "id": "merge",
+      "sql": "MERGE INTO stock s USING deliveries d ON s.item_id = d.item_id WHEN MATCHED THEN UPDATE SET qty = s.qty + d.qty WHEN NOT MATCHED THEN INSERT (item_id, qty) VALUES (d.item_id, d.qty)"
+    },
+    {
+      "id": "cte-select",
+      "sql": "WITH recent AS (SELECT * FROM orders WHERE created_at > $1) SELECT r.id, u.name FROM recent r JOIN users u ON u.id = r.user_id"
+    },
+    {
+      "id": "cte-recursive",
+      "sql": "WITH RECURSIVE tree(id, parent_id) AS (SELECT id, parent_id FROM nodes WHERE id = $1 UNION ALL SELECT n.id, n.parent_id FROM nodes n JOIN tree t ON n.parent_id = t.id) SELECT * FROM tree"
+    },
+    {
+      "id": "cte-data-modifying",
+      "sql": "WITH moved AS (DELETE FROM queue WHERE id = $1 RETURNING *) INSERT INTO archive SELECT * FROM moved"
+    },
+    {
+      "id": "cte-materialized",
+      "sql": "WITH a AS MATERIALIZED (SELECT 1 AS x), b AS NOT MATERIALIZED (SELECT 2 AS y) SELECT * FROM a, b"
+    },
+    {
+      "id": "join-many",
+      "sql": "SELECT * FROM users u LEFT JOIN profiles p ON p.user_id = u.id INNER JOIN teams t ON t.id = u.team_id WHERE u.id = $1"
+    },
+    { "id": "from-list", "sql": "SELECT * FROM a, b AS bee, public.c WHERE a.id = bee.id" },
+    {
+      "id": "subquery-from",
+      "sql": "SELECT * FROM (SELECT id FROM users WHERE active) AS sub JOIN LATERAL (SELECT * FROM posts WHERE posts.user_id = sub.id LIMIT 3) p ON true"
+    },
+    {
+      "id": "set-returning-function",
+      "sql": "SELECT * FROM generate_series(1, 10) g, users WHERE users.id = g"
+    },
+    {
+      "id": "from-in-functions",
+      "sql": "SELECT extract(year FROM created_at), substring(name FROM 2 FOR 3), x IS DISTINCT FROM y FROM events"
+    },
+    {
+      "id": "for-update",
+      "sql": "SELECT * FROM jobs WHERE status = $1 ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED"
+    },
+    { "id": "for-no-key-update", "sql": "SELECT * FROM jobs WHERE id = $1 FOR NO KEY UPDATE" },
+    {
+      "id": "union",
+      "sql": "(SELECT id FROM a WHERE x = 1) UNION ALL (SELECT id FROM b WHERE y = 'z')"
+    },
+    {
+      "id": "window",
+      "sql": "SELECT id, row_number() OVER (PARTITION BY user_id ORDER BY created_at DESC) FROM posts"
+    },
+    {
+      "id": "json-operators",
+      "sql": "SELECT data->>'name', data #> '{a,b}', data @> '{\"k\": 1}' FROM docs WHERE data ? 'key'"
+    },
+    {
+      "id": "operators-mixed",
+      "sql": "SELECT * FROM t WHERE a<>1 AND b>=2 AND c!=3 AND d||'x' = 'yx' AND e ~* '^a' AND f @@ to_tsquery('q')"
+    },
+    { "id": "transaction-begin", "sql": "BEGIN" },
+    { "id": "transaction-begin-isolation", "sql": "BEGIN ISOLATION LEVEL SERIALIZABLE" },
+    { "id": "transaction-commit", "sql": "COMMIT" },
+    { "id": "transaction-savepoint", "sql": "SAVEPOINT \"sp_1\"" },
+    { "id": "transaction-release", "sql": "RELEASE SAVEPOINT sp_1" },
+    { "id": "utility-set", "sql": "SET statement_timeout = '5s'" },
+    { "id": "utility-show", "sql": "SHOW server_version" },
+    { "id": "ddl-create", "sql": "CREATE INDEX CONCURRENTLY idx_users_email ON users (email)" },
+    { "id": "copy", "sql": "COPY users (id, email) FROM STDIN WITH (FORMAT csv)" },
+    { "id": "explain", "sql": "EXPLAIN (FORMAT JSON) SELECT * FROM users WHERE id = 1" },
+    { "id": "call", "sql": "CALL refresh_stats($1)" },
+    { "id": "multi-statement", "sql": "select 1; select 2;" },
+    { "id": "trailing-semicolon", "sql": "SELECT * FROM users WHERE id = $1;" },
+    {
+      "id": "directive-ignore",
+      "sql": "SELECT * FROM settings WHERE key = $1 /* querybudget:ignore */"
+    },
+    {
+      "id": "directive-rules",
+      "sql": "-- querybudget:ignore n-plus-one, budget\nSELECT * FROM settings WHERE key = $1"
+    },
+    {
+      "id": "sqlcommenter",
+      "sql": "SELECT * FROM users WHERE id = $1 /*controller='users',action='show',traceparent='00-abc-01'*/"
+    },
+    {
+      "id": "pyformat-positional",
+      "sql": "SELECT * FROM users WHERE id = %s AND email = %s",
+      "paramStyle": "pyformat"
+    },
+    {
+      "id": "pyformat-named",
+      "sql": "SELECT * FROM users WHERE id = %(id)s AND org = %(org)s AND id2 = %(id)s",
+      "paramStyle": "pyformat"
+    },
+    {
+      "id": "pyformat-in-list",
+      "sql": "SELECT * FROM users WHERE id IN (%s, %s, %s)",
+      "paramStyle": "pyformat"
+    },
+    {
+      "id": "pyformat-escaped-percent",
+      "sql": "SELECT * FROM users WHERE name LIKE 'a%%' AND id=%s",
+      "paramStyle": "pyformat"
+    },
+    {
+      "id": "pyformat-binary",
+      "sql": "SELECT * FROM files WHERE id = %b",
+      "paramStyle": "pyformat"
+    },
+    {
+      "id": "django-select",
+      "sql": "SELECT \"app_book\".\"id\", \"app_book\".\"author_id\" FROM \"app_book\" WHERE \"app_book\".\"author_id\" = %s",
+      "paramStyle": "pyformat"
+    },
+    {
+      "id": "sqlalchemy-select",
+      "sql": "SELECT authors.id, authors.name \nFROM authors \nWHERE authors.id = %(pk_1)s::INTEGER",
+      "paramStyle": "pyformat"
+    },
+    {
+      "id": "sqlalchemy-in-expanded",
+      "sql": "SELECT books.id FROM books WHERE books.author_id IN (%(author_id_1_1)s::INTEGER, %(author_id_1_2)s::INTEGER)",
+      "paramStyle": "pyformat"
+    },
+    {
+      "id": "numeric-equivalent-of-django",
+      "sql": "SELECT \"app_book\".\"id\", \"app_book\".\"author_id\" FROM \"app_book\" WHERE \"app_book\".\"author_id\" = $1"
+    },
+    { "id": "modulo-operator-numeric-style", "sql": "SELECT id % 2 FROM t" },
+    { "id": "unicode-identifier", "sql": "SELECT naïve, 名前 FROM données WHERE ñ = 'ü'" },
+    { "id": "unterminated-string", "sql": "SELECT 'oops FROM users" },
+    { "id": "empty", "sql": "" },
+    { "id": "only-comment", "sql": "-- nothing here" }
+  ],
+  "sameFingerprint": [
+    [
+      "param-simple",
+      "literal-int",
+      "literal-comment-line",
+      "literal-comment-block-nested",
+      "whitespace-newlines",
+      "trailing-semicolon"
+    ],
+    ["in-list-literals-3", "in-list-literals-5", "in-list-params"],
+    ["quoted-lowercase-equals-unquoted", "unquoted-equivalent"],
+    ["insert-single", "insert-multi-row", "insert-multi-literal"],
+    ["django-select", "numeric-equivalent-of-django"],
+    ["param-simple", "sqlcommenter"]
+  ],
+  "differentFingerprint": [
+    ["param-simple", "any-array-param"],
+    ["in-list-params", "in-list-casted"],
+    ["transaction-begin", "transaction-commit"],
+    ["drizzle-select", "unquoted-equivalent"]
+  ]
+}

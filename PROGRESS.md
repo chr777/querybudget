@@ -4,7 +4,11 @@ The project's current state: what's done and how it was verified, what's limited
 
 ## Status
 
-**0.1.0, early release.** All features below are implemented and tested. Distribution is through GitHub release assets; the packages are not on npm or PyPI yet.
+**0.1.0, early release, published on 2026-12-16.** All features below are implemented and tested.
+
+- [Release v0.1.0](https://github.com/chr777/querybudget/releases/tag/v0.1.0): five npm tarballs (`core`, `pg`, `vitest`, `jest`, `cli`), the Python wheel and sdist, and `SHA256SUMS`, built by the release workflow ([run](https://github.com/chr777/querybudget/actions/runs/49760911669)).
+- The GitHub Action tag `v1` points at the same commit as `v0.1.0`.
+- The packages are not on npm or PyPI yet.
 
 ## Completed
 
@@ -34,16 +38,29 @@ The project's current state: what's done and how it was verified, what's limited
 
 Local run on 2026-12-16 (macOS, Node.js 24.11, PostgreSQL 18.7 in Docker):
 
-| Suite                                                                              | Result                                                                                                    |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Node.js unit (Vitest), including Vitest/Jest end-to-end runs and the action bundle | 303 passed                                                                                                |
-| Node.js integration (PostgreSQL 18)                                                | 26 passed                                                                                                 |
-| Python (pytest, PostgreSQL 18, cross-language required)                            | 161 passed (Python 3.12; also 160/160 on clean 3.11 and 3.14 environments before the last test was added) |
-| Examples (`scripts/check-examples.sh`)                                             | 4/4 checks                                                                                                |
-| ESLint, Prettier, `tsc --noEmit` (all packages), ruff, ruff format, mypy (strict)  | clean                                                                                                     |
-| actionlint (workflows)                                                             | clean                                                                                                     |
+| Suite                                                                              | Result                                         |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Node.js unit (Vitest), including Vitest/Jest end-to-end runs and the action bundle | 303 passed                                     |
+| Node.js integration (PostgreSQL 18)                                                | 26 passed                                      |
+| Python (pytest, PostgreSQL 18, cross-language required)                            | 161 passed (Python 3.12; CI runs 3.11 to 3.14) |
+| Examples (`scripts/check-examples.sh`)                                             | 4/4 checks                                     |
+| ESLint, Prettier, `tsc --noEmit` (all packages), ruff, ruff format, mypy (strict)  | clean                                          |
+| actionlint (workflows)                                                             | clean                                          |
 
-The status of the CI runs on GitHub is in the Actions tab of the repository.
+CI on GitHub for the released commit (`caf1d38`, [run](https://github.com/chr777/querybudget/actions/runs/49760582453)): all eight jobs passed.
+
+| Job                     | Result                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Node.js 22 and 24       | 303 unit and 26 integration tests (PostgreSQL 18 service), build, action bundle drift check, typecheck; lint on Node 24 |
+| Python 3.11 to 3.14     | 161 tests each, with the Node.js CLI required for the cross-language tests; ruff and mypy on 3.13; wheel build          |
+| Examples                | the fixed code passes and the N+1 fails, for Node.js and Python                                                         |
+| GitHub Action self-test | the action (`uses: ./`) passes the fixed example (26 queries) and fails the naive one (1 N+1, 1 budget violation)       |
+
+After publishing, the release was checked from outside the repository:
+
+- The assets were downloaded and match `SHA256SUMS`.
+- The README's `npm install` command, run against the release URLs in an empty project, installed the packages. A Vitest test with a loop over `pg` was then captured, and `querybudget analyze` exited 1 with an N+1 error at the loop's line. A loop caught by `.not.toHaveNoNPlusOne()` became info.
+- The README's `pip install` command installed the wheel in a fresh Python 3.13 environment. `query_budget(max_queries=5)` passed 3 SQLAlchemy queries and raised `QueryBudgetError` at 8.
 
 ## Issues found and fixed through dogfooding
 
@@ -57,6 +74,14 @@ Running the examples end to end found real bugs, which are fixed and covered by 
 - `instrumentPool` didn't type-check with a real `pg.Pool`.
 - Call-site snapshots were taken for every pooled query, even though they're only kept for the 2nd and 3rd execution. Fixing this cut the overhead from about 19 µs to about 7 µs per round trip.
 - Text reports printed newlines and control characters from capture files. A malicious capture could have injected GitHub workflow commands.
+
+The first CI runs found problems that local runs had hidden:
+
+- pnpm 12 fails a fresh install when dependency build scripts are neither approved nor denied. None is needed, so `pnpm-workspace.yaml` denies them.
+- `astral-sh/setup-uv` has no floating `v10` tag; the workflows pin `v10.4.2`.
+- Type-aware lint and `tsc` need the generated Prisma client, so CI and the release workflow generate it first.
+- `FORCE_COLOR=1` in CI coloured the Jest subprocess output that a test matched on.
+- The SQLAlchemy tests didn't accept a `postgres://` `DATABASE_URL`.
 
 ## Known limitations
 
@@ -73,6 +98,7 @@ See [docs/limitations.md](docs/limitations.md). The most important ones:
 ## Remaining tasks
 
 - Publish `@querybudget/*` to npm and `querybudget` to PyPI. This needs the maintainer's registry accounts; npm was not authenticated in the build environment.
+- Review Dependabot's first pull request, which moves TypeScript from 6 to 7 and `@types/node` from 24 to 26 (both major versions).
 - Integration tests for Knex, Kysely, Sequelize, MikroORM, psycopg2 and asyncpg.
 - Fastify and Hono request scopes.
 

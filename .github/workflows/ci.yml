@@ -49,9 +49,9 @@ jobs:
       - run: pnpm build
       - name: The committed GitHub Action bundle matches the source
         run: git diff --exit-code -- packages/github-action/dist
-      - run: pnpm typecheck
-      - name: Generate the Prisma client
+      - name: Generate the Prisma client (gitignored; needed by typecheck and tests)
         run: pnpm --filter @querybudget/integration-tests generate
+      - run: pnpm typecheck
       - name: Unit tests
         run: pnpm test
       - name: Integration tests (PostgreSQL 18)

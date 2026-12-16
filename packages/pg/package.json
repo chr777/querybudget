@@ -1,0 +1,67 @@
+{
+  "name": "@querybudget/pg",
+  "version": "0.1.0",
+  "description": "QueryBudget instrumentation for node-postgres (pg) — covers Prisma 7 (adapter-pg), Drizzle, TypeORM, Knex, Kysely — and a safe EXPLAIN plan collector.",
+  "keywords": [
+    "postgresql",
+    "pg",
+    "node-postgres",
+    "n+1",
+    "query-budget",
+    "explain",
+    "prisma",
+    "drizzle",
+    "typeorm"
+  ],
+  "license": "MIT",
+  "author": "chr777",
+  "homepage": "https://github.com/chr777/querybudget/tree/main/packages/pg#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chr777/querybudget.git",
+    "directory": "packages/pg"
+  },
+  "bugs": "https://github.com/chr777/querybudget/issues",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@querybudget/source": "./src/index.ts",
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.cts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@querybudget/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "pg": "^8.11.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
+  }
+}

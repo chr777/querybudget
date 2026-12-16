@@ -1,0 +1,24 @@
+{
+  "name": "@querybudget/integration-tests",
+  "private": true,
+  "type": "module",
+  "description": "Integration tests against a real PostgreSQL (docker compose up -d --wait).",
+  "scripts": {
+    "generate": "prisma generate --schema prisma/schema.prisma",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@querybudget/cli": "workspace:^",
+    "@querybudget/core": "workspace:^",
+    "@querybudget/pg": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "typeorm": "^1.1.4"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "prisma": "7.10.1"
+  }
+}

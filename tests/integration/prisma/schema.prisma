@@ -1,0 +1,27 @@
+// Prisma 7 schema for the QueryBudget integration tests.
+// Tables are created by the test global setup (raw SQL); Prisma only maps them.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Author {
+  id    Int    @id
+  name  String
+  books Book[]
+
+  @@map("authors")
+}
+
+model Book {
+  id       Int    @id
+  title    String
+  authorId Int    @map("author_id")
+  author   Author @relation(fields: [authorId], references: [id])
+
+  @@map("books")
+}

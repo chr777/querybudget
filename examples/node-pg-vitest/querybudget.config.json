@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/chr777/querybudget/main/packages/core/schemas/config.schema.json",
+  "nPlusOne": { "threshold": 3 },
+  "budgets": {
+    "default": { "maxQueriesPerFingerprint": { "warn": 10 } },
+    "rules": [{ "match": "authors page*", "maxQueries": { "error": 2 } }]
+  },
+  "failOn": "error"
+}

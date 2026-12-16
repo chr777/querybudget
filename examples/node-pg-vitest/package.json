@@ -1,0 +1,21 @@
+{
+  "name": "querybudget-example-node-pg-vitest",
+  "private": true,
+  "type": "module",
+  "description": "QueryBudget example: node-postgres + Vitest, an N+1 and its fix.",
+  "scripts": {
+    "test": "vitest run",
+    "querybudget": "querybudget capture -- vitest run && querybudget analyze",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@querybudget/cli": "workspace:^",
+    "@querybudget/pg": "workspace:^",
+    "@querybudget/vitest": "workspace:^",
+    "@types/pg": "^8.15.6",
+    "vitest": "^5.1.2"
+  }
+}

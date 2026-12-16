@@ -1,0 +1,21 @@
+[project]
+name = "querybudget-example-sqlalchemy"
+version = "0.0.0"
+description = "QueryBudget example: SQLAlchemy + pytest, a lazy-loading N+1 and its fix."
+requires-python = ">=3.11"
+dependencies = ["sqlalchemy>=2.0", "psycopg[binary]>=3.2"]
+
+[dependency-groups]
+dev = ["pytest>=8.2", "querybudget[sqlalchemy]"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# In your project: `querybudget` from the GitHub release wheel (see the main README).
+querybudget = { path = "../../python", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-p", "no:cacheprovider", "--strict-markers"]
+pythonpath = ["."]

@@ -1,0 +1,14 @@
+{
+  "name": "querybudget-benchmarks",
+  "private": true,
+  "type": "module",
+  "description": "Overhead benchmarks: node benchmarks/overhead.mjs (after pnpm build; PostgreSQL optional).",
+  "scripts": {
+    "bench": "node overhead.mjs"
+  },
+  "dependencies": {
+    "@querybudget/core": "workspace:^",
+    "@querybudget/pg": "workspace:^",
+    "pg": "^8.23.1"
+  }
+}

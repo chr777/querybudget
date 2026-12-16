@@ -9,6 +9,17 @@ updates:
         dependency-type: development
       production-dependencies:
         dependency-type: production
+    ignore:
+      # TypeScript 7.0 ships no JavaScript API, so typescript-eslint cannot run
+      # on it (its peer range stops at <6.1.0). Support is tracked for 7.1+:
+      # https://github.com/typescript-eslint/typescript-eslint/issues/10940
+      - dependency-name: typescript
+        versions: ['7.0.x']
+      # Keep the Node.js types at a version CI runs (the Node.js 22/24 matrix),
+      # so code cannot type-check against APIs that supported runtimes lack.
+      # Bump the major by hand together with the matrix and engines.node.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 10
 
   - package-ecosystem: uv

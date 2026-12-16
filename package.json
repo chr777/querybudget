@@ -1,0 +1,43 @@
+{
+  "name": "querybudget-monorepo",
+  "private": true,
+  "type": "module",
+  "description": "Catch PostgreSQL performance regressions in pull requests.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chr777/querybudget.git"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm --filter \"./packages/*\" run build",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:all": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down -v",
+    "examples": "scripts/check-examples.sh",
+    "bench": "node benchmarks/overhead.mjs",
+    "set-version": "node scripts/set-version.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "libpg-query": "^18.3.0",
+    "prettier": "^3.10.3",
+    "tsdown": "^0.23.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

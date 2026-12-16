@@ -1,0 +1,9 @@
+dist
+coverage
+pnpm-lock.yaml
+packages/github-action/dist
+python
+**/generated
+docs/research/*.out.txt
+CHANGELOG.md
+packages/core/schemas

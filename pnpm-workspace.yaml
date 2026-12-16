@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  - tests/integration
+  - examples/*
+  - benchmarks
+permissions:
+  tsdown:
+    skills: false

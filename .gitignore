@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+*.tsbuildinfo
+# The GitHub Action ships a committed bundle (actions cannot install dependencies)
+!packages/github-action/dist/
+
+# QueryBudget runtime output (captures are per-run artifacts; baselines are committed)
+**/.querybudget/captures/
+**/.querybudget/plans.json
+**/.querybudget/report.*
+
+# Test & coverage
+coverage/
+.vitest-cache/
+junit.xml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+python/dist/
+python/build/
+
+# Prisma generated clients
+**/generated/prisma/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+npm-debug.log*
+pnpm-debug.log*

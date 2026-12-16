@@ -1,0 +1,191 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/querybudget
+  FORCE_COLOR: '1'
+
+jobs:
+  node:
+    name: Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: querybudget
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d querybudget"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint and format
+        if: matrix.node == 24
+        run: pnpm lint && pnpm format:check
+      - run: pnpm build
+      - name: The committed GitHub Action bundle matches the source
+        run: git diff --exit-code -- packages/github-action/dist
+      - run: pnpm typecheck
+      - name: Generate the Prisma client
+        run: pnpm --filter @querybudget/integration-tests generate
+      - name: Unit tests
+        run: pnpm test
+      - name: Integration tests (PostgreSQL 18)
+        run: pnpm test:integration
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14']
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: querybudget
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d querybudget"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - name: Ruff and mypy
+        if: matrix.python == '3.13'
+        run: uv run ruff check . && uv run ruff format --check . && uv run mypy
+      # The cross-language test analyses a Python capture with the Node.js CLI.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Build the CLI
+        working-directory: .
+        run: pnpm install --frozen-lockfile && pnpm --filter "@querybudget/cli..." run build
+      - name: Tests (PostgreSQL 18, cross-language required)
+        run: uv run pytest -q
+        env:
+          QB_REQUIRE_NODE: '1'
+      - name: Build the wheel and sdist
+        if: matrix.python == '3.13'
+        run: uv build
+
+  examples:
+    name: Examples
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: querybudget
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d querybudget"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: '3.13'
+      - run: pnpm install --frozen-lockfile && pnpm build
+      - name: Fixed code passes, the N+1 fails (Node.js and Python)
+        run: scripts/check-examples.sh
+      - name: Benchmarks (informational)
+        run: pnpm bench
+
+  action:
+    name: GitHub Action self-test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: querybudget
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d querybudget"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile && pnpm build
+      - name: Run the action on the fixed example
+        id: fixed
+        uses: ./
+        with:
+          working-directory: examples/node-pg-vitest
+          run: pnpm exec vitest run
+          collect-plans: true
+          database-url: ${{ env.DATABASE_URL }}
+      - name: Run the action on the N+1 version
+        id: naive
+        continue-on-error: true
+        uses: ./
+        env:
+          EXAMPLE_NAIVE: '1'
+        with:
+          working-directory: examples/node-pg-vitest
+          run: pnpm exec vitest run
+          annotations: false
+      - name: Check the outputs
+        env:
+          FIXED_STATUS: ${{ steps.fixed.outputs.status }}
+          FIXED_QUERIES: ${{ steps.fixed.outputs.queries }}
+          NAIVE_STATUS: ${{ steps.naive.outputs.status }}
+          NAIVE_OUTCOME: ${{ steps.naive.outcome }}
+          NAIVE_N_PLUS_ONE: ${{ steps.naive.outputs.n-plus-one }}
+          NAIVE_BUDGET: ${{ steps.naive.outputs.budget-violations }}
+        run: |
+          set -eu
+          echo "fixed: $FIXED_STATUS ($FIXED_QUERIES queries); naive: $NAIVE_STATUS, outcome $NAIVE_OUTCOME, n+1 $NAIVE_N_PLUS_ONE, budget $NAIVE_BUDGET"
+          test "$FIXED_STATUS" = passed
+          test "$FIXED_QUERIES" -gt 0
+          test -s examples/node-pg-vitest/.querybudget/plans.json
+          test "$NAIVE_STATUS" = failed
+          test "$NAIVE_OUTCOME" = failure
+          test "$NAIVE_N_PLUS_ONE" -ge 1
+          test "$NAIVE_BUDGET" -ge 1

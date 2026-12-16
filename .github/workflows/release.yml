@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build release assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: '3.13'
+      - name: The tag matches every package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          version="${TAG#v}"
+          for f in packages/*/package.json; do
+            test "$(node -p "require('./$f').version")" = "$version" || { echo "::error::$f is not $version"; exit 1; }
+          done
+          grep -q "__version__ = \"$version\"" python/src/querybudget/_version.py || { echo "::error::python version is not $version"; exit 1; }
+          grep -q "^## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no [$version] section"; exit 1; }
+      - run: pnpm install --frozen-lockfile && pnpm build
+      - name: The committed GitHub Action bundle matches the source
+        run: git diff --exit-code -- packages/github-action/dist
+      - run: pnpm lint && pnpm typecheck && pnpm test
+      - name: Pack the npm packages
+        run: |
+          mkdir -p release
+          for p in core pg vitest jest cli; do
+            (cd "packages/$p" && pnpm pack --pack-destination ../../release)
+          done
+      - name: Build the Python wheel and sdist
+        run: cd python && uv build --out-dir ../release
+      - name: Checksums and release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          (cd release && sha256sum -- * > SHA256SUMS)
+          version="${TAG#v}"
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on {print}' CHANGELOG.md > release-notes.md
+          cat >> release-notes.md <<NOTES
+
+          ## Install
+
+          npm (install the packages together so they resolve to each other):
+
+          \`\`\`sh
+          R=https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}
+          npm install -D \$R/querybudget-core-${version}.tgz \$R/querybudget-pg-${version}.tgz \$R/querybudget-cli-${version}.tgz \$R/querybudget-vitest-${version}.tgz
+          \`\`\`
+
+          Python:
+
+          \`\`\`sh
+          pip install "querybudget @ https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/querybudget-${version}-py3-none-any.whl"
+          \`\`\`
+
+          GitHub Action: \`uses: ${GITHUB_REPOSITORY}@v1\` (or \`@${TAG}\`).
+          NOTES
+          ls -l release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            release/
+            release-notes.md
+
+  publish:
+    name: Create the GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          prerelease=""
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" release/* \
+            --repo "$GITHUB_REPOSITORY" --title "QueryBudget $TAG" \
+            --notes-file release-notes.md --verify-tag $prerelease

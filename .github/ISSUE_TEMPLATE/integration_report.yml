@@ -1,0 +1,28 @@
+name: Integration report
+description: QueryBudget works (or does not) with a driver, ORM or test runner
+labels: [integration]
+body:
+  - type: input
+    id: library
+    attributes:
+      label: Library and version
+      placeholder: Kysely 0.28 on pg 8.23
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works (queries captured, call sites correct)
+        - Partly works
+        - Does not work
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: How you set it up, and what was missing or wrong.
+    validations:
+      required: true

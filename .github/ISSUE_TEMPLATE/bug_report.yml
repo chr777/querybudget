@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please **do not paste credentials, connection strings or private data**.
+        Security problems go through private vulnerability reporting (see SECURITY.md), not issues.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: A minimal test, the SQL involved (normalized is fine), or a capture file with sensitive parts removed.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      multiple: true
+      options:
+        - CLI (@querybudget/cli)
+        - GitHub Action
+        - node-postgres (@querybudget/pg)
+        - Vitest (@querybudget/vitest)
+        - Jest (@querybudget/jest)
+        - core / analysis / reports
+        - Python package (psycopg, SQLAlchemy, Django, pytest)
+        - Plans (EXPLAIN)
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: QueryBudget, Node.js or Python, PostgreSQL, ORM/driver and test runner versions, OS.
+      placeholder: |
+        QueryBudget 0.1.0, Node.js 24.x, PostgreSQL 18, Prisma 7.x + @prisma/adapter-pg, Vitest 5.x
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The relevant output (set QUERYBUDGET_DEBUG=1 for stack traces).
+      render: text

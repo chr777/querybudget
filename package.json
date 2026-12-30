@@ -32,12 +32,12 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "libpg-query": "^18.3.0",
     "prettier": "^3.10.3",
-    "tsdown": "^0.23.10",
-    "typescript": "7.0.2",
-    "typescript-eslint": "^8.76.0",
+    "tsdown": "^0.23.13",
+    "typescript": "7.1.2",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   }
 }

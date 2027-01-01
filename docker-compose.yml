@@ -2,7 +2,7 @@
 # Usage: pnpm db:up   (or: docker compose up -d --wait)
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
